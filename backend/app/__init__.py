@@ -1,0 +1,1 @@
+"""FitCoach FastAPI backend package."""
