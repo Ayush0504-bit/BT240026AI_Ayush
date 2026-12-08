@@ -1,0 +1,57 @@
+[project]
+name = "fitcoach-backend"
+version = "0.1.0"
+description = "FitCoach AI Fitness & Diet Coach FastAPI backend"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi==0.165.2",
+  "uvicorn[standard]==0.56.0",
+  "gunicorn==27.0.1",
+  "sqlalchemy==2.0.59",
+  "alembic==1.20.1",
+  "psycopg[binary]==3.3.9",
+  "pgvector==0.5.1",
+  "pydantic==2.14.4",
+  "email-validator==2.4.0",
+  "pydantic-settings==2.16.4",
+  "PyJWT==2.15.1",
+  "bcrypt==5.1.0",
+  "httpx==0.29.0",
+  "Pillow==13.0.0",
+  "python-multipart==0.0.34",
+  "slowapi==0.1.10",
+  "fastembed==0.9.1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "ruff==0.17.6",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = [".venv", "__pycache__"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI uses Depends(...), Query(...), File(...), Form(...), and Header(...) inside defaults.
+extend-immutable-calls = [
+  "fastapi.Depends",
+  "fastapi.Query",
+  "fastapi.File",
+  "fastapi.Form",
+  "fastapi.Header",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --tb=short"
