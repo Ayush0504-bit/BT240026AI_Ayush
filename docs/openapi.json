@@ -1,0 +1,4379 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FitCoach API",
+    "description": "Backend REST API for FitCoach \u2014 AI Fitness & Diet Coach.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Health check",
+        "description": "Verify API availability and test database connectivity with SELECT 1.",
+        "operationId": "read_health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Register a new user account",
+        "description": "Register a user, set HTTP-only JWT cookies, and return the User + token.",
+        "operationId": "register_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Log in with email and password",
+        "description": "Verify credentials, set HTTP-only JWT cookies, and return the User + token.",
+        "operationId": "login_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Log out and clear authentication cookies",
+        "description": "Clear both access_token and refresh_token HTTP-only cookies.",
+        "operationId": "logout_auth_logout_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Refresh access token using refresh_token cookie",
+        "description": "Validate the refresh_token cookie and issue a fresh access_token cookie.",
+        "operationId": "refresh_auth_refresh_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Get the currently authenticated user",
+        "description": "Return the signed-in user profile summary.",
+        "operationId": "read_me_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profile": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Get signed-in user's profile and nutrition targets",
+        "description": "Return the authenticated user's profile or 404 if none exists yet.",
+        "operationId": "read_profile_profile_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Create or update profile and recompute nutrition targets",
+        "description": "Create or update the authenticated user's profile and daily calorie/macro targets.",
+        "operationId": "upsert_profile_profile_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpsertRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/foods": {
+      "get": {
+        "tags": [
+          "Foods"
+        ],
+        "summary": "Search nutrition food database",
+        "description": "Search foods by name (trigram/ILIKE) and return per-100g nutrition values.",
+        "operationId": "list_foods_lookup_foods_get",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "default": "",
+              "title": "Search"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 25,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FoodLookupItem"
+                  },
+                  "title": "Response List Foods Lookup Foods Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meals/analyze": {
+      "post": {
+        "tags": [
+          "Meals"
+        ],
+        "summary": "Analyze a meal photo and return a nutrition draft",
+        "description": "Validate/sanitize photo, detect foods via LLM, and compute server-side draft macros.",
+        "operationId": "analyze_meal_endpoint_meals_analyze_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_analyze_meal_endpoint_meals_analyze_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeMealResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meals": {
+      "post": {
+        "tags": [
+          "Meals"
+        ],
+        "summary": "Save a confirmed meal with server-computed macros",
+        "description": "Persist a meal while recomputing all calories/macros from the foods table.",
+        "operationId": "create_meal_endpoint_meals_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMealRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealLogResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Meals"
+        ],
+        "summary": "List meals for a calendar date in the user's timezone",
+        "description": "Return the signed-in user's logged meals for YYYY-MM-DD (default today).",
+        "operationId": "get_meals_endpoint_meals_get",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          },
+          {
+            "name": "X-Timezone",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timezone"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MealLogResponse"
+                  },
+                  "title": "Response Get Meals Endpoint Meals Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meals/{meal_id}": {
+      "put": {
+        "tags": [
+          "Meals"
+        ],
+        "summary": "Update a logged meal and recompute nutrition totals",
+        "description": "Replace items and/or update meal metadata for the signed-in user.",
+        "operationId": "update_meal_endpoint_meals__meal_id__put",
+        "parameters": [
+          {
+            "name": "meal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Meal Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMealRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealLogResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Meals"
+        ],
+        "summary": "Delete a logged meal",
+        "description": "Delete a logged meal owned by the signed-in user.",
+        "operationId": "delete_meal_endpoint_meals__meal_id__delete",
+        "parameters": [
+          {
+            "name": "meal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Meal Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard/today": {
+      "get": {
+        "tags": [
+          "Dashboard"
+        ],
+        "summary": "Get today's calorie, macro, water, streak, and meals summary",
+        "description": "Return today's aggregated nutrition, water, streak, and grouped meals.",
+        "operationId": "read_dashboard_today_dashboard_today_get",
+        "parameters": [
+          {
+            "name": "X-Timezone",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timezone"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardTodayResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/water": {
+      "post": {
+        "tags": [
+          "Water"
+        ],
+        "summary": "Log water intake in millilitres (1 to 2000 ml)",
+        "description": "Record a water intake event and return the updated daily total.",
+        "operationId": "add_water_endpoint_water_post",
+        "parameters": [
+          {
+            "name": "X-Timezone",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timezone"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaterCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaterLogResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/water/{water_id}": {
+      "delete": {
+        "tags": [
+          "Water"
+        ],
+        "summary": "Undo/delete a water intake entry",
+        "description": "Delete a user's own water intake entry (404 for others' entries).",
+        "operationId": "delete_water_endpoint_water__water_id__delete",
+        "parameters": [
+          {
+            "name": "water_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Water Id"
+            }
+          },
+          {
+            "name": "X-Timezone",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timezone"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaterDeleteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans/generate": {
+      "post": {
+        "tags": [
+          "Plans"
+        ],
+        "summary": "Generate and activate a new 7-day meal and workout plan",
+        "description": "Archive any prior active plan and build a validated 7-day plan.",
+        "operationId": "generate_plan_endpoint_plans_generate_post",
+        "parameters": [
+          {
+            "name": "X-Timezone",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timezone"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/GeneratePlanRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyPlanResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans/current": {
+      "get": {
+        "tags": [
+          "Plans"
+        ],
+        "summary": "Get the user's currently active 7-day plan",
+        "description": "Return the active weekly plan or 404 if none has been generated yet.",
+        "operationId": "read_current_plan_endpoint_plans_current_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyPlanResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans/meals/{plan_meal_id}/swap": {
+      "post": {
+        "tags": [
+          "Plans"
+        ],
+        "summary": "Swap a planned meal for a similar-calorie alternative",
+        "description": "Replace one planned meal with an alternative within +/-15% kcal.",
+        "operationId": "swap_plan_meal_endpoint_plans_meals__plan_meal_id__swap_post",
+        "parameters": [
+          {
+            "name": "plan_meal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Meal Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanMealResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans/workouts/{workout_id}/progress": {
+      "patch": {
+        "tags": [
+          "Plans"
+        ],
+        "summary": "Save checked exercise indexes on a planned workout",
+        "description": "Persist completed exercise indexes for the signed-in user's workout.",
+        "operationId": "update_workout_progress_endpoint_plans_workouts__workout_id__progress_patch",
+        "parameters": [
+          {
+            "name": "workout_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Workout Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkoutProgressRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanWorkoutResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans/workouts/{workout_id}/complete": {
+      "post": {
+        "tags": [
+          "Plans"
+        ],
+        "summary": "Mark a planned workout complete (idempotent)",
+        "description": "Set completedAt on a planned workout cleanly and idempotently.",
+        "operationId": "complete_workout_endpoint_plans_workouts__workout_id__complete_post",
+        "parameters": [
+          {
+            "name": "workout_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Workout Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanWorkoutResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/progress/weight": {
+      "post": {
+        "tags": [
+          "Progress"
+        ],
+        "summary": "Log or update a body weight entry for a day",
+        "description": "Upsert one weight entry per day (syncing profile weight if latest, keeping targets).",
+        "operationId": "upsert_weight_endpoint_progress_weight_post",
+        "parameters": [
+          {
+            "name": "X-Timezone",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timezone"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddWeightRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeightEntryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/progress": {
+      "get": {
+        "tags": [
+          "Progress"
+        ],
+        "summary": "Get weights, daily calories, streaks, and summary for 7d/30d/90d",
+        "description": "Return weight series, zero-filled daily nutrition, stats, and summary text.",
+        "operationId": "read_progress_endpoint_progress_get",
+        "parameters": [
+          {
+            "name": "range",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "7d",
+                "30d",
+                "90d"
+              ],
+              "type": "string",
+              "default": "30d",
+              "title": "Range"
+            }
+          },
+          {
+            "name": "X-Timezone",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timezone"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/coach/chat": {
+      "post": {
+        "tags": [
+          "Coach"
+        ],
+        "summary": "Send a message to the AI Coach (RAG grounded)",
+        "description": "Embed question, retrieve nutrition/fitness guides, and return grounded reply.",
+        "operationId": "coach_chat_endpoint_coach_chat_post",
+        "parameters": [
+          {
+            "name": "X-Timezone",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timezone"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoachChatRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatMessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/coach/history": {
+      "get": {
+        "tags": [
+          "Coach"
+        ],
+        "summary": "Get the last 50 AI Coach messages for the signed-in user",
+        "description": "Return the user's most recent 50 chat messages in chronological order.",
+        "operationId": "coach_history_endpoint_coach_history_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChatMessageResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Coach History Endpoint Coach History Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Coach"
+        ],
+        "summary": "Clear all AI Coach chat messages for the signed-in user",
+        "description": "Clear the user's AI Coach conversation history.",
+        "operationId": "clear_coach_history_endpoint_coach_history_delete",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/coach/messages/{message_id}/feedback": {
+      "post": {
+        "tags": [
+          "Coach"
+        ],
+        "summary": "Submit thumbs-up or thumbs-down feedback on a coach message",
+        "description": "Persist up/down feedback on a coach reply owned by the signed-in user.",
+        "operationId": "coach_feedback_endpoint_coach_messages__message_id__feedback_post",
+        "parameters": [
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Message Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoachFeedbackRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatMessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account/password": {
+      "put": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Change the signed-in user's password",
+        "description": "Verify currentPassword and update stored bcrypt password hash.",
+        "operationId": "change_password_endpoint_account_password_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account/export": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Download all personal FitCoach data as a JSON file",
+        "description": "Return user's profile, meals, water, weights, plans, and chat history as attachment.",
+        "operationId": "export_account_endpoint_account_export_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account": {
+      "delete": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Permanently delete the user's account and all data",
+        "description": "Delete user + cascading records (requires confirm='DELETE') and clear cookies.",
+        "operationId": "delete_account_endpoint_account_delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/stats": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Get platform usage statistics and 14-day signup trend",
+        "description": "Return aggregated platform counts and 14-day signups per day (admin only).",
+        "operationId": "read_admin_stats_endpoint_admin_stats_get",
+        "parameters": [
+          {
+            "name": "X-Timezone",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timezone"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminStatsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/foods": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "List paginated foods for admin management",
+        "description": "Search and paginate foods in the catalog (admin only).",
+        "operationId": "list_admin_foods_endpoint_admin_foods_get",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "default": "",
+              "title": "Search"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Pagesize"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFoodsPageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Add a new food entry to the catalog",
+        "description": "Create a food entry (409 on duplicate normalized name, admin only).",
+        "operationId": "create_admin_food_endpoint_admin_foods_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminFoodUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFoodResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/foods/{food_id}": {
+      "put": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Update an existing food entry",
+        "description": "Update per-100g nutrition values or name for an existing food (admin only).",
+        "operationId": "update_admin_food_endpoint_admin_foods__food_id__put",
+        "parameters": [
+          {
+            "name": "food_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Food Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminFoodUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFoodResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Delete a food entry (preserves historical meal items)",
+        "description": "Remove a food from catalog; meal_items keep values with food_id set null.",
+        "operationId": "delete_admin_food_endpoint_admin_foods__food_id__delete",
+        "parameters": [
+          {
+            "name": "food_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Food Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/users": {
+      "get": {
+        "tags": [
+          "Internal"
+        ],
+        "summary": "List users who logged a meal in the last 7 days",
+        "description": "Return user IDs and emails active within the last 7 days.",
+        "operationId": "internal_list_active_users_internal_users_get",
+        "parameters": [
+          {
+            "name": "X-Service-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Service-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InternalActiveUserResponse"
+                  },
+                  "title": "Response Internal List Active Users Internal Users Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/users/{user_id}/weekly-summary": {
+      "get": {
+        "tags": [
+          "Internal"
+        ],
+        "summary": "Get 7-day stats and summary text for one user",
+        "description": "Return weekly progress metrics and template summary for automation workflows.",
+        "operationId": "internal_user_weekly_summary_internal_users__user_id__weekly_summary_get",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "X-Service-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Service-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalWeeklySummaryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/users/{user_id}/daily-summary": {
+      "get": {
+        "tags": [
+          "Internal"
+        ],
+        "summary": "Get today's nutrition and water summary for one user",
+        "description": "Return today's calorie, macro, water, streak, and meals summary for MCP tools.",
+        "operationId": "internal_user_daily_summary_internal_users__user_id__daily_summary_get",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "X-Service-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Service-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardTodayResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/users/{user_id}/meals": {
+      "post": {
+        "tags": [
+          "Internal"
+        ],
+        "summary": "Log a meal by food name and grams for one user",
+        "description": "Match food by name and save a server-computed MealLog for `user_id`.",
+        "operationId": "internal_log_user_meal_internal_users__user_id__meals_post",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "X-Service-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Service-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InternalLogMealRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealLogResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/nutrition": {
+      "get": {
+        "tags": [
+          "Internal"
+        ],
+        "summary": "Lookup portion nutrition for a food name and gram weight",
+        "description": "Match a food name via DB/trigram/USDA and return calculated portion macros.",
+        "operationId": "internal_lookup_nutrition_internal_nutrition_get",
+        "parameters": [
+          {
+            "name": "food",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "title": "Food"
+            }
+          },
+          {
+            "name": "grams",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 5000,
+              "exclusiveMinimum": 0,
+              "default": 100.0,
+              "title": "Grams"
+            }
+          },
+          {
+            "name": "X-Service-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Service-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalNutritionLookupResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActivityLevel": {
+        "type": "string",
+        "enum": [
+          "sedentary",
+          "light",
+          "moderate",
+          "active",
+          "very_active"
+        ],
+        "title": "ActivityLevel"
+      },
+      "AddWeightRequest": {
+        "properties": {
+          "weightKg": {
+            "type": "number",
+            "maximum": 300.0,
+            "minimum": 30.0,
+            "title": "Weightkg"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 160
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "weightKg"
+        ],
+        "title": "AddWeightRequest",
+        "description": "Payload accepted by POST /progress/weight."
+      },
+      "AdminFoodResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "nameNormalized": {
+            "type": "string",
+            "title": "Namenormalized"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "source": {
+            "$ref": "#/components/schemas/FoodSource"
+          },
+          "kcalPer100G": {
+            "type": "number",
+            "title": "Kcalper100G"
+          },
+          "proteinPer100G": {
+            "type": "number",
+            "title": "Proteinper100G"
+          },
+          "carbsPer100G": {
+            "type": "number",
+            "title": "Carbsper100G"
+          },
+          "fatPer100G": {
+            "type": "number",
+            "title": "Fatper100G"
+          },
+          "kcal100g": {
+            "type": "number",
+            "title": "Kcal100G"
+          },
+          "protein100g": {
+            "type": "number",
+            "title": "Protein100G"
+          },
+          "carbs100g": {
+            "type": "number",
+            "title": "Carbs100G"
+          },
+          "fat100g": {
+            "type": "number",
+            "title": "Fat100G"
+          },
+          "defaultServingGrams": {
+            "type": "number",
+            "title": "Defaultservinggrams"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "nameNormalized",
+          "category",
+          "source",
+          "kcalPer100G",
+          "proteinPer100G",
+          "carbsPer100G",
+          "fatPer100G",
+          "kcal100g",
+          "protein100g",
+          "carbs100g",
+          "fat100g",
+          "defaultServingGrams",
+          "createdAt"
+        ],
+        "title": "AdminFoodResponse",
+        "description": "Food record supporting both frontend FoodDatabaseItem and backend per-100g keys."
+      },
+      "AdminFoodUpsertRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Category",
+            "default": "General"
+          },
+          "kcalPer100g": {
+            "type": "number",
+            "maximum": 900.0,
+            "minimum": 0.0,
+            "title": "Kcalper100G"
+          },
+          "proteinPer100g": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Proteinper100G"
+          },
+          "carbsPer100g": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Carbsper100G"
+          },
+          "fatPer100g": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Fatper100G"
+          },
+          "defaultServingGrams": {
+            "type": "number",
+            "maximum": 2000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Defaultservinggrams",
+            "default": 100.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "kcalPer100g",
+          "proteinPer100g",
+          "carbsPer100g",
+          "fatPer100g"
+        ],
+        "title": "AdminFoodUpsertRequest",
+        "description": "Validated food nutrition payload for POST/PUT /admin/foods."
+      },
+      "AdminFoodsPageResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminFoodResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "pageSize": {
+            "type": "integer",
+            "title": "Pagesize"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ],
+        "title": "AdminFoodsPageResponse",
+        "description": "Paginated food list returned by GET /admin/foods."
+      },
+      "AdminStatsResponse": {
+        "properties": {
+          "totalUsers": {
+            "type": "integer",
+            "title": "Totalusers"
+          },
+          "mealsLogged": {
+            "type": "integer",
+            "title": "Mealslogged"
+          },
+          "totalMealsLogged": {
+            "type": "integer",
+            "title": "Totalmealslogged"
+          },
+          "avgKcalPerMeal": {
+            "type": "number",
+            "title": "Avgkcalpermeal"
+          },
+          "avgDailyCalories": {
+            "type": "number",
+            "title": "Avgdailycalories"
+          },
+          "plansGenerated": {
+            "type": "integer",
+            "title": "Plansgenerated"
+          },
+          "activePlansCount": {
+            "type": "integer",
+            "title": "Activeplanscount"
+          },
+          "totalFoods": {
+            "type": "integer",
+            "title": "Totalfoods"
+          },
+          "signupsPerDay": {
+            "items": {
+              "$ref": "#/components/schemas/SignupDayPointResponse"
+            },
+            "type": "array",
+            "title": "Signupsperday"
+          }
+        },
+        "type": "object",
+        "required": [
+          "totalUsers",
+          "mealsLogged",
+          "totalMealsLogged",
+          "avgKcalPerMeal",
+          "avgDailyCalories",
+          "plansGenerated",
+          "activePlansCount",
+          "totalFoods",
+          "signupsPerDay"
+        ],
+        "title": "AdminStatsResponse",
+        "description": "Platform metrics returned by GET /admin/stats."
+      },
+      "AnalyzeMealResponse": {
+        "properties": {
+          "photoUrl": {
+            "type": "string",
+            "title": "Photourl"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyzedFoodItemResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/MacroTotalsResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "photoUrl",
+          "items",
+          "totals"
+        ],
+        "title": "AnalyzeMealResponse",
+        "description": "Draft nutrition estimation returned by POST /meals/analyze (not yet persisted)."
+      },
+      "AnalyzedFoodItemResponse": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "foodId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Foodid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "grams": {
+            "type": "number",
+            "title": "Grams"
+          },
+          "kcal": {
+            "type": "number",
+            "title": "Kcal"
+          },
+          "protein": {
+            "type": "number",
+            "title": "Protein"
+          },
+          "carbs": {
+            "type": "number",
+            "title": "Carbs"
+          },
+          "fat": {
+            "type": "number",
+            "title": "Fat"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "unmatched": {
+            "type": "boolean",
+            "title": "Unmatched",
+            "default": false
+          },
+          "kcal100g": {
+            "type": "number",
+            "title": "Kcal100G",
+            "default": 0.0
+          },
+          "protein100g": {
+            "type": "number",
+            "title": "Protein100G",
+            "default": 0.0
+          },
+          "carbs100g": {
+            "type": "number",
+            "title": "Carbs100G",
+            "default": 0.0
+          },
+          "fat100g": {
+            "type": "number",
+            "title": "Fat100G",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "grams",
+          "kcal",
+          "protein",
+          "carbs",
+          "fat",
+          "confidence"
+        ],
+        "title": "AnalyzedFoodItemResponse",
+        "description": "Single detected item in POST /meals/analyze draft output."
+      },
+      "AuthResponse": {
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserResponse"
+          },
+          "token": {
+            "type": "string",
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user",
+          "token"
+        ],
+        "title": "AuthResponse",
+        "description": "Login/Register/Refresh response containing both User and token for frontend clients."
+      },
+      "Body_analyze_meal_endpoint_meals_analyze_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "mealType": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MealType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_analyze_meal_endpoint_meals_analyze_post"
+      },
+      "ChangePasswordRequest": {
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Currentpassword"
+          },
+          "newPassword": {
+            "type": "string",
+            "title": "Newpassword"
+          }
+        },
+        "type": "object",
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "title": "ChangePasswordRequest",
+        "description": "Payload accepted by PUT /account/password."
+      },
+      "ChatFeedback": {
+        "type": "string",
+        "enum": [
+          "up",
+          "down"
+        ],
+        "title": "ChatFeedback"
+      },
+      "ChatMessageResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "role": {
+            "$ref": "#/components/schemas/ChatRole"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/CoachSourceResponse"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatFeedback"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "role",
+          "content",
+          "createdAt"
+        ],
+        "title": "ChatMessageResponse",
+        "description": "Single chat message matching /frontend/types/coach.ts ChatMessage + Part 10 sources."
+      },
+      "ChatRole": {
+        "type": "string",
+        "enum": [
+          "user",
+          "assistant"
+        ],
+        "title": "ChatRole"
+      },
+      "CoachChatRequest": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "CoachChatRequest",
+        "description": "Payload accepted by POST /coach/chat."
+      },
+      "CoachFeedbackRequest": {
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/ChatFeedback"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "CoachFeedbackRequest",
+        "description": "Payload accepted by POST /coach/messages/{id}/feedback."
+      },
+      "CoachSourceResponse": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "snippet": {
+            "type": "string",
+            "title": "Snippet"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "snippet"
+        ],
+        "title": "CoachSourceResponse",
+        "description": "Citation snippet returned under an assistant reply."
+      },
+      "CreateMealRequest": {
+        "properties": {
+          "mealType": {
+            "$ref": "#/components/schemas/MealType"
+          },
+          "photoUrl": {
+            "type": "string",
+            "maxLength": 512,
+            "title": "Photourl",
+            "default": ""
+          },
+          "loggedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loggedat"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MealItemInput"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mealType",
+          "items"
+        ],
+        "title": "CreateMealRequest",
+        "description": "Confirmed meal payload accepted by POST /meals."
+      },
+      "DailyNutritionPointResponse": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "consumedKcal": {
+            "type": "number",
+            "title": "Consumedkcal"
+          },
+          "kcal": {
+            "type": "number",
+            "title": "Kcal"
+          },
+          "targetKcal": {
+            "type": "integer",
+            "title": "Targetkcal"
+          },
+          "protein": {
+            "type": "number",
+            "title": "Protein"
+          },
+          "carbs": {
+            "type": "number",
+            "title": "Carbs"
+          },
+          "fat": {
+            "type": "number",
+            "title": "Fat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "consumedKcal",
+          "kcal",
+          "targetKcal",
+          "protein",
+          "carbs",
+          "fat"
+        ],
+        "title": "DailyNutritionPointResponse",
+        "description": "Single day nutrition summary (satisfies both frontend DailyCaloriePoint & Part 9)."
+      },
+      "DashboardTodayResponse": {
+        "properties": {
+          "userName": {
+            "type": "string",
+            "title": "Username"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "targetKcal": {
+            "type": "integer",
+            "title": "Targetkcal"
+          },
+          "consumedKcal": {
+            "type": "number",
+            "title": "Consumedkcal"
+          },
+          "remainingKcal": {
+            "type": "number",
+            "title": "Remainingkcal"
+          },
+          "overTarget": {
+            "type": "boolean",
+            "title": "Overtarget"
+          },
+          "protein": {
+            "$ref": "#/components/schemas/MacroProgressResponse"
+          },
+          "carbs": {
+            "$ref": "#/components/schemas/MacroProgressResponse"
+          },
+          "fat": {
+            "$ref": "#/components/schemas/MacroProgressResponse"
+          },
+          "waterMl": {
+            "type": "integer",
+            "title": "Waterml"
+          },
+          "waterTargetMl": {
+            "type": "integer",
+            "title": "Watertargetml"
+          },
+          "mealsToday": {
+            "items": {
+              "$ref": "#/components/schemas/MealLogResponse"
+            },
+            "type": "array",
+            "title": "Mealstoday"
+          },
+          "mealsGrouped": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/MealLogResponse"
+              },
+              "type": "array"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/MealType"
+            },
+            "type": "object",
+            "title": "Mealsgrouped"
+          },
+          "streakDays": {
+            "type": "integer",
+            "title": "Streakdays"
+          },
+          "todayWorkoutTitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Todayworkouttitle"
+          },
+          "todayWorkoutDurationMin": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Todayworkoutdurationmin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "userName",
+          "date",
+          "targetKcal",
+          "consumedKcal",
+          "remainingKcal",
+          "overTarget",
+          "protein",
+          "carbs",
+          "fat",
+          "waterMl",
+          "waterTargetMl",
+          "mealsToday",
+          "mealsGrouped",
+          "streakDays"
+        ],
+        "title": "DashboardTodayResponse",
+        "description": "Today's calorie, macro, water, streak, and grouped meal summary."
+      },
+      "DeleteAccountRequest": {
+        "properties": {
+          "confirm": {
+            "type": "string",
+            "const": "DELETE",
+            "title": "Confirm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "confirm"
+        ],
+        "title": "DeleteAccountRequest",
+        "description": "Explicit confirmation payload required by DELETE /account."
+      },
+      "DietType": {
+        "type": "string",
+        "enum": [
+          "vegetarian",
+          "non_veg",
+          "vegan",
+          "eggetarian",
+          "balanced",
+          "keto",
+          "high_protein"
+        ],
+        "title": "DietType"
+      },
+      "FitnessGoal": {
+        "type": "string",
+        "enum": [
+          "lose",
+          "maintain",
+          "gain"
+        ],
+        "title": "FitnessGoal"
+      },
+      "FoodLookupItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "source": {
+            "$ref": "#/components/schemas/FoodSource"
+          },
+          "kcal100g": {
+            "type": "number",
+            "title": "Kcal100G"
+          },
+          "protein100g": {
+            "type": "number",
+            "title": "Protein100G"
+          },
+          "carbs100g": {
+            "type": "number",
+            "title": "Carbs100G"
+          },
+          "fat100g": {
+            "type": "number",
+            "title": "Fat100G"
+          },
+          "defaultServingGrams": {
+            "type": "number",
+            "title": "Defaultservinggrams"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "category",
+          "source",
+          "kcal100g",
+          "protein100g",
+          "carbs100g",
+          "fat100g",
+          "defaultServingGrams"
+        ],
+        "title": "FoodLookupItem",
+        "description": "Per-100g food record returned by GET /foods."
+      },
+      "FoodSource": {
+        "type": "string",
+        "enum": [
+          "seed",
+          "usda",
+          "admin"
+        ],
+        "title": "FoodSource"
+      },
+      "Gender": {
+        "type": "string",
+        "enum": [
+          "male",
+          "female",
+          "other"
+        ],
+        "title": "Gender"
+      },
+      "GeneratePlanRequest": {
+        "properties": {
+          "dietType": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DietType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "allergies": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allergies"
+          },
+          "cuisine": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cuisine"
+          },
+          "workoutDays": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 2.0,
+            "title": "Workoutdays",
+            "default": 4
+          },
+          "equipment": {
+            "type": "string",
+            "enum": [
+              "none",
+              "home",
+              "gym"
+            ],
+            "title": "Equipment",
+            "default": "home"
+          }
+        },
+        "type": "object",
+        "title": "GeneratePlanRequest",
+        "description": "Options accepted by POST /plans/generate."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "down"
+            ],
+            "title": "Database"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "database",
+          "version"
+        ],
+        "title": "HealthResponse",
+        "description": "Response payload returned by GET /health."
+      },
+      "InternalActiveUserResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "name"
+        ],
+        "title": "InternalActiveUserResponse",
+        "description": "Minimal user identity returned by GET /internal/users for batch automations."
+      },
+      "InternalLogMealRequest": {
+        "properties": {
+          "food": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Food"
+          },
+          "grams": {
+            "type": "number",
+            "maximum": 5000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Grams"
+          },
+          "mealType": {
+            "$ref": "#/components/schemas/MealType",
+            "default": "snack"
+          }
+        },
+        "type": "object",
+        "required": [
+          "food",
+          "grams"
+        ],
+        "title": "InternalLogMealRequest",
+        "description": "Payload accepted by POST /internal/users/{id}/meals."
+      },
+      "InternalNutritionLookupResponse": {
+        "properties": {
+          "foodId": {
+            "type": "string",
+            "title": "Foodid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "grams": {
+            "type": "number",
+            "title": "Grams"
+          },
+          "kcal": {
+            "type": "number",
+            "title": "Kcal"
+          },
+          "protein": {
+            "type": "number",
+            "title": "Protein"
+          },
+          "carbs": {
+            "type": "number",
+            "title": "Carbs"
+          },
+          "fat": {
+            "type": "number",
+            "title": "Fat"
+          },
+          "kcal100g": {
+            "type": "number",
+            "title": "Kcal100G"
+          },
+          "protein100g": {
+            "type": "number",
+            "title": "Protein100G"
+          },
+          "carbs100g": {
+            "type": "number",
+            "title": "Carbs100G"
+          },
+          "fat100g": {
+            "type": "number",
+            "title": "Fat100G"
+          }
+        },
+        "type": "object",
+        "required": [
+          "foodId",
+          "name",
+          "category",
+          "grams",
+          "kcal",
+          "protein",
+          "carbs",
+          "fat",
+          "kcal100g",
+          "protein100g",
+          "carbs100g",
+          "fat100g"
+        ],
+        "title": "InternalNutritionLookupResponse",
+        "description": "Nutrition lookup response returned by GET /internal/nutrition for MCP tools."
+      },
+      "InternalWeeklySummaryResponse": {
+        "properties": {
+          "userId": {
+            "type": "string",
+            "title": "Userid"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "range": {
+            "type": "string",
+            "title": "Range"
+          },
+          "goalWeightKg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goalweightkg"
+          },
+          "currentWeightKg": {
+            "type": "number",
+            "title": "Currentweightkg"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/ProgressStatsResponse"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "userId",
+          "email",
+          "name",
+          "range",
+          "currentWeightKg",
+          "stats",
+          "summary"
+        ],
+        "title": "InternalWeeklySummaryResponse",
+        "description": "Weekly stats + summary text returned by GET /internal/users/{id}/weekly-summary."
+      },
+      "LoginRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Password",
+            "description": "Account password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginRequest",
+        "description": "Payload accepted by POST /auth/login."
+      },
+      "MacroProgressResponse": {
+        "properties": {
+          "consumed": {
+            "type": "number",
+            "title": "Consumed"
+          },
+          "target": {
+            "type": "integer",
+            "title": "Target"
+          }
+        },
+        "type": "object",
+        "required": [
+          "consumed",
+          "target"
+        ],
+        "title": "MacroProgressResponse",
+        "description": "Consumed vs daily target grams for a single macronutrient."
+      },
+      "MacroSplitResponse": {
+        "properties": {
+          "protein": {
+            "type": "number",
+            "title": "Protein"
+          },
+          "carbs": {
+            "type": "number",
+            "title": "Carbs"
+          },
+          "fat": {
+            "type": "number",
+            "title": "Fat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "protein",
+          "carbs",
+          "fat"
+        ],
+        "title": "MacroSplitResponse",
+        "description": "Protein/carbs/fat triple (used for both daily gram averages and % calorie split)."
+      },
+      "MacroTotalsResponse": {
+        "properties": {
+          "kcal": {
+            "type": "number",
+            "title": "Kcal"
+          },
+          "protein": {
+            "type": "number",
+            "title": "Protein"
+          },
+          "carbs": {
+            "type": "number",
+            "title": "Carbs"
+          },
+          "fat": {
+            "type": "number",
+            "title": "Fat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kcal",
+          "protein",
+          "carbs",
+          "fat"
+        ],
+        "title": "MacroTotalsResponse",
+        "description": "Summed nutrition totals for a meal draft or logged meal."
+      },
+      "MealItemInput": {
+        "properties": {
+          "foodId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Foodid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "grams": {
+            "type": "number",
+            "maximum": 5000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Grams"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "default": 1.0
+          },
+          "kcal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kcal"
+          },
+          "protein": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protein"
+          },
+          "carbs": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carbs"
+          },
+          "fat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "grams"
+        ],
+        "title": "MealItemInput",
+        "description": "Client item payload for creating/updating a meal; macro numbers are always recomputed."
+      },
+      "MealItemResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "foodId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Foodid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "grams": {
+            "type": "number",
+            "title": "Grams"
+          },
+          "kcal": {
+            "type": "number",
+            "title": "Kcal"
+          },
+          "protein": {
+            "type": "number",
+            "title": "Protein"
+          },
+          "carbs": {
+            "type": "number",
+            "title": "Carbs"
+          },
+          "fat": {
+            "type": "number",
+            "title": "Fat"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "grams",
+          "kcal",
+          "protein",
+          "carbs",
+          "fat",
+          "confidence"
+        ],
+        "title": "MealItemResponse",
+        "description": "Saved food item returned inside MealLogResponse."
+      },
+      "MealLogResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "photoUrl": {
+            "type": "string",
+            "title": "Photourl"
+          },
+          "mealType": {
+            "$ref": "#/components/schemas/MealType"
+          },
+          "loggedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Loggedat"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MealItemResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/MacroTotalsResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "photoUrl",
+          "mealType",
+          "loggedAt",
+          "items",
+          "totals"
+        ],
+        "title": "MealLogResponse",
+        "description": "Persisted meal record matching /frontend/types/meal.ts MealLog."
+      },
+      "MealType": {
+        "type": "string",
+        "enum": [
+          "breakfast",
+          "lunch",
+          "dinner",
+          "snack"
+        ],
+        "title": "MealType"
+      },
+      "MessageResponse": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "MessageResponse",
+        "description": "Simple confirmation payload for logout and similar actions."
+      },
+      "PlanDayResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "dayName": {
+            "type": "string",
+            "title": "Dayname"
+          },
+          "dayIndex": {
+            "type": "integer",
+            "title": "Dayindex"
+          },
+          "meals": {
+            "items": {
+              "$ref": "#/components/schemas/PlanMealResponse"
+            },
+            "type": "array",
+            "title": "Meals"
+          },
+          "workout": {
+            "$ref": "#/components/schemas/PlanWorkoutResponse"
+          },
+          "totalKcal": {
+            "type": "number",
+            "title": "Totalkcal"
+          },
+          "withinTarget": {
+            "type": "boolean",
+            "title": "Withintarget"
+          },
+          "kcalDifferencePercent": {
+            "type": "number",
+            "title": "Kcaldifferencepercent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "dayName",
+          "dayIndex",
+          "meals",
+          "workout",
+          "totalKcal",
+          "withinTarget",
+          "kcalDifferencePercent"
+        ],
+        "title": "PlanDayResponse",
+        "description": "One day (Monday..Sunday) with meals, workout, and calorie validation metrics."
+      },
+      "PlanExerciseResponse": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sets": {
+            "type": "integer",
+            "title": "Sets"
+          },
+          "reps": {
+            "type": "string",
+            "title": "Reps"
+          },
+          "restSeconds": {
+            "type": "integer",
+            "title": "Restseconds",
+            "default": 60
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "sets",
+          "reps"
+        ],
+        "title": "PlanExerciseResponse",
+        "description": "Single exercise inside a planned Workout."
+      },
+      "PlanIngredientItemResponse": {
+        "properties": {
+          "foodId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Foodid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "grams": {
+            "type": "number",
+            "title": "Grams"
+          },
+          "kcal": {
+            "type": "number",
+            "title": "Kcal"
+          },
+          "protein": {
+            "type": "number",
+            "title": "Protein"
+          },
+          "carbs": {
+            "type": "number",
+            "title": "Carbs"
+          },
+          "fat": {
+            "type": "number",
+            "title": "Fat"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence",
+            "default": 1.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "grams",
+          "kcal",
+          "protein",
+          "carbs",
+          "fat"
+        ],
+        "title": "PlanIngredientItemResponse",
+        "description": "Verified ingredient entry usable directly in POST /meals ('Log this meal')."
+      },
+      "PlanMealResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "mealType": {
+            "$ref": "#/components/schemas/MealType"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "ingredients": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ingredients"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanIngredientItemResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "kcal": {
+            "type": "number",
+            "title": "Kcal"
+          },
+          "protein": {
+            "type": "number",
+            "title": "Protein"
+          },
+          "carbs": {
+            "type": "number",
+            "title": "Carbs"
+          },
+          "fat": {
+            "type": "number",
+            "title": "Fat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "mealType",
+          "title",
+          "description",
+          "ingredients",
+          "items",
+          "kcal",
+          "protein",
+          "carbs",
+          "fat"
+        ],
+        "title": "PlanMealResponse",
+        "description": "Single planned meal inside a PlanDay."
+      },
+      "PlanStatus": {
+        "type": "string",
+        "enum": [
+          "active",
+          "archived"
+        ],
+        "title": "PlanStatus"
+      },
+      "PlanWorkoutResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "focus": {
+            "type": "string",
+            "title": "Focus"
+          },
+          "durationMin": {
+            "type": "integer",
+            "title": "Durationmin"
+          },
+          "isRestDay": {
+            "type": "boolean",
+            "title": "Isrestday"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/PlanExerciseResponse"
+            },
+            "type": "array",
+            "title": "Exercises"
+          },
+          "completedIndexes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Completedindexes"
+          },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "focus",
+          "durationMin",
+          "isRestDay",
+          "exercises",
+          "completedIndexes"
+        ],
+        "title": "PlanWorkoutResponse",
+        "description": "Workout or rest-day assignment for a single PlanDay."
+      },
+      "ProfileResponse": {
+        "properties": {
+          "userId": {
+            "type": "string",
+            "title": "Userid"
+          },
+          "age": {
+            "type": "integer",
+            "title": "Age"
+          },
+          "gender": {
+            "$ref": "#/components/schemas/Gender"
+          },
+          "heightCm": {
+            "type": "number",
+            "title": "Heightcm"
+          },
+          "weightKg": {
+            "type": "number",
+            "title": "Weightkg"
+          },
+          "goalWeightKg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goalweightkg"
+          },
+          "activityLevel": {
+            "$ref": "#/components/schemas/ActivityLevel"
+          },
+          "goal": {
+            "$ref": "#/components/schemas/FitnessGoal"
+          },
+          "dietType": {
+            "$ref": "#/components/schemas/DietType"
+          },
+          "allergies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allergies"
+          },
+          "units": {
+            "$ref": "#/components/schemas/UnitSystem"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          },
+          "targetKcal": {
+            "type": "integer",
+            "title": "Targetkcal"
+          },
+          "targetProtein": {
+            "type": "integer",
+            "title": "Targetprotein"
+          },
+          "targetCarbs": {
+            "type": "integer",
+            "title": "Targetcarbs"
+          },
+          "targetFat": {
+            "type": "integer",
+            "title": "Targetfat"
+          },
+          "bmr": {
+            "type": "integer",
+            "title": "Bmr"
+          },
+          "tdee": {
+            "type": "integer",
+            "title": "Tdee"
+          },
+          "calorieFloorApplied": {
+            "type": "boolean",
+            "title": "Caloriefloorapplied"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updatedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "userId",
+          "age",
+          "gender",
+          "heightCm",
+          "weightKg",
+          "activityLevel",
+          "goal",
+          "dietType",
+          "allergies",
+          "units",
+          "timezone",
+          "targetKcal",
+          "targetProtein",
+          "targetCarbs",
+          "targetFat",
+          "bmr",
+          "tdee",
+          "calorieFloorApplied",
+          "updatedAt"
+        ],
+        "title": "ProfileResponse",
+        "description": "Full profile payload returned by GET /profile and PUT /profile."
+      },
+      "ProfileUpsertRequest": {
+        "properties": {
+          "age": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 13.0,
+            "title": "Age"
+          },
+          "gender": {
+            "$ref": "#/components/schemas/Gender"
+          },
+          "heightCm": {
+            "type": "number",
+            "maximum": 250.0,
+            "minimum": 100.0,
+            "title": "Heightcm"
+          },
+          "weightKg": {
+            "type": "number",
+            "maximum": 300.0,
+            "minimum": 30.0,
+            "title": "Weightkg"
+          },
+          "goalWeightKg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 300.0,
+                "minimum": 30.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goalweightkg"
+          },
+          "activityLevel": {
+            "$ref": "#/components/schemas/ActivityLevel"
+          },
+          "goal": {
+            "$ref": "#/components/schemas/FitnessGoal"
+          },
+          "dietType": {
+            "$ref": "#/components/schemas/DietType"
+          },
+          "allergies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allergies"
+          },
+          "units": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UnitSystem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "age",
+          "gender",
+          "heightCm",
+          "weightKg",
+          "activityLevel",
+          "goal",
+          "dietType"
+        ],
+        "title": "ProfileUpsertRequest",
+        "description": "Payload accepted by PUT /profile matching /frontend/types/user.ts ProfileInput."
+      },
+      "ProgressResponse": {
+        "properties": {
+          "range": {
+            "type": "string",
+            "enum": [
+              "7d",
+              "30d",
+              "90d"
+            ],
+            "title": "Range"
+          },
+          "weightEntries": {
+            "items": {
+              "$ref": "#/components/schemas/WeightEntryResponse"
+            },
+            "type": "array",
+            "title": "Weightentries"
+          },
+          "weights": {
+            "items": {
+              "$ref": "#/components/schemas/WeightPointResponse"
+            },
+            "type": "array",
+            "title": "Weights"
+          },
+          "calorieHistory": {
+            "items": {
+              "$ref": "#/components/schemas/DailyNutritionPointResponse"
+            },
+            "type": "array",
+            "title": "Caloriehistory"
+          },
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/DailyNutritionPointResponse"
+            },
+            "type": "array",
+            "title": "Daily"
+          },
+          "startingWeightKg": {
+            "type": "number",
+            "title": "Startingweightkg"
+          },
+          "currentWeightKg": {
+            "type": "number",
+            "title": "Currentweightkg"
+          },
+          "goalWeightKg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goalweightkg"
+          },
+          "weightChangeKg": {
+            "type": "number",
+            "title": "Weightchangekg"
+          },
+          "targetKcal": {
+            "type": "integer",
+            "title": "Targetkcal"
+          },
+          "avgDailyKcal": {
+            "type": "integer",
+            "title": "Avgdailykcal"
+          },
+          "macroAverages": {
+            "$ref": "#/components/schemas/MacroSplitResponse"
+          },
+          "macroCalorieSplit": {
+            "$ref": "#/components/schemas/MacroSplitResponse"
+          },
+          "daysOnTarget": {
+            "type": "integer",
+            "title": "Daysontarget"
+          },
+          "totalDays": {
+            "type": "integer",
+            "title": "Totaldays"
+          },
+          "currentStreak": {
+            "type": "integer",
+            "title": "Currentstreak"
+          },
+          "bestStreak": {
+            "type": "integer",
+            "title": "Beststreak"
+          },
+          "workoutsCompleted": {
+            "type": "integer",
+            "title": "Workoutscompleted"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/ProgressStatsResponse"
+          },
+          "weeklySummary": {
+            "type": "string",
+            "title": "Weeklysummary"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "range",
+          "weightEntries",
+          "weights",
+          "calorieHistory",
+          "daily",
+          "startingWeightKg",
+          "currentWeightKg",
+          "weightChangeKg",
+          "targetKcal",
+          "avgDailyKcal",
+          "macroAverages",
+          "macroCalorieSplit",
+          "daysOnTarget",
+          "totalDays",
+          "currentStreak",
+          "bestStreak",
+          "workoutsCompleted",
+          "stats",
+          "weeklySummary",
+          "summary"
+        ],
+        "title": "ProgressResponse",
+        "description": "Full progress payload matching both /frontend/types/progress.ts and Part 9 spec."
+      },
+      "ProgressStatsResponse": {
+        "properties": {
+          "avgKcal": {
+            "type": "integer",
+            "title": "Avgkcal"
+          },
+          "daysOnTarget": {
+            "type": "integer",
+            "title": "Daysontarget"
+          },
+          "currentStreak": {
+            "type": "integer",
+            "title": "Currentstreak"
+          },
+          "bestStreak": {
+            "type": "integer",
+            "title": "Beststreak"
+          },
+          "workoutsCompleted": {
+            "type": "integer",
+            "title": "Workoutscompleted"
+          },
+          "weightChangeKg": {
+            "type": "number",
+            "title": "Weightchangekg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "avgKcal",
+          "daysOnTarget",
+          "currentStreak",
+          "bestStreak",
+          "workoutsCompleted",
+          "weightChangeKg"
+        ],
+        "title": "ProgressStatsResponse",
+        "description": "Grouped progress summary stats."
+      },
+      "RegisterRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "RegisterRequest",
+        "description": "Payload accepted by POST /auth/register."
+      },
+      "SignupDayPointResponse": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "count"
+        ],
+        "title": "SignupDayPointResponse",
+        "description": "Daily user registration count for the last 14 days."
+      },
+      "UnitSystem": {
+        "type": "string",
+        "enum": [
+          "metric",
+          "imperial"
+        ],
+        "title": "UnitSystem"
+      },
+      "UpdateMealRequest": {
+        "properties": {
+          "mealType": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MealType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "loggedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loggedat"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/MealItemInput"
+                },
+                "type": "array",
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "title": "UpdateMealRequest",
+        "description": "Meal edit payload accepted by PUT /meals/{id} and PATCH /meals/{id}."
+      },
+      "UserResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          },
+          "hasProfile": {
+            "type": "boolean",
+            "title": "Hasprofile"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "email",
+          "role",
+          "hasProfile",
+          "createdAt"
+        ],
+        "title": "UserResponse",
+        "description": "Public User shape matching /frontend/types/user.ts."
+      },
+      "UserRole": {
+        "type": "string",
+        "enum": [
+          "user",
+          "admin"
+        ],
+        "title": "UserRole"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WaterCreateRequest": {
+        "properties": {
+          "amountMl": {
+            "type": "integer",
+            "maximum": 2000.0,
+            "minimum": 1.0,
+            "title": "Amountml"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amountMl"
+        ],
+        "title": "WaterCreateRequest",
+        "description": "Payload accepted by POST /water."
+      },
+      "WaterDeleteResponse": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "totalMl": {
+            "type": "integer",
+            "title": "Totalml"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail",
+          "totalMl"
+        ],
+        "title": "WaterDeleteResponse",
+        "description": "Response returned by DELETE /water/{id}."
+      },
+      "WaterLogResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "amountMl": {
+            "type": "integer",
+            "title": "Amountml"
+          },
+          "totalMl": {
+            "type": "integer",
+            "title": "Totalml"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "amountMl",
+          "totalMl"
+        ],
+        "title": "WaterLogResponse",
+        "description": "Response returned by POST /water with updated daily total."
+      },
+      "WeeklyPlanResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "weekStart": {
+            "type": "string",
+            "title": "Weekstart"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PlanStatus"
+          },
+          "goal": {
+            "$ref": "#/components/schemas/FitnessGoal"
+          },
+          "dailyTargetKcal": {
+            "type": "integer",
+            "title": "Dailytargetkcal"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "llm",
+              "fallback"
+            ],
+            "title": "Source"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/PlanDayResponse"
+            },
+            "type": "array",
+            "title": "Days"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "weekStart",
+          "status",
+          "goal",
+          "dailyTargetKcal",
+          "source",
+          "days",
+          "createdAt"
+        ],
+        "title": "WeeklyPlanResponse",
+        "description": "Full 7-day meal & workout plan matching /frontend/types/plan.ts WeeklyPlan."
+      },
+      "WeightEntryResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "weightKg": {
+            "type": "number",
+            "title": "Weightkg"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "weightKg"
+        ],
+        "title": "WeightEntryResponse",
+        "description": "Single weight check-in record matching frontend WeightEntry."
+      },
+      "WeightPointResponse": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "weightKg": {
+            "type": "number",
+            "title": "Weightkg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "weightKg"
+        ],
+        "title": "WeightPointResponse",
+        "description": "Compact {date, weightKg} point returned inside progress weights list."
+      },
+      "WorkoutProgressRequest": {
+        "properties": {
+          "completedIndexes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Completedindexes"
+          }
+        },
+        "type": "object",
+        "title": "WorkoutProgressRequest",
+        "description": "Payload accepted by PATCH /plans/workouts/{id}/progress."
+      }
+    }
+  }
+}
