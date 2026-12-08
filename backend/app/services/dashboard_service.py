@@ -17,6 +17,7 @@ from app.repositories.meal_repository import (
     list_meal_logged_at_for_user,
     list_meals_in_utc_range,
 )
+from app.repositories.plan_repository import get_today_workout_summary
 from app.repositories.water_repository import (
     create_water_log,
     delete_water_log_record,
@@ -131,6 +132,11 @@ def get_dashboard_today(
         today_local=today_local,
         tz=tz,
     )
+    today_workout = get_today_workout_summary(
+        db,
+        user_id=user.id,
+        day_index=today_local.weekday(),
+    )
 
     return DashboardTodayResponse(
         user_name=user.name,
@@ -147,6 +153,8 @@ def get_dashboard_today(
         meals_today=meals_today,
         meals_grouped=meals_grouped,
         streak_days=streak_days,
+        today_workout_title=today_workout[0] if today_workout else None,
+        today_workout_duration_min=today_workout[1] if today_workout else None,
     )
 
 
