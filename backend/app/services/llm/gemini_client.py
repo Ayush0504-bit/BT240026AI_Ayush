@@ -8,7 +8,7 @@ import httpx
 from app.services.llm.base import LLMClient, LLMProviderError, post_json_with_retry
 
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 
 class GeminiLLMClient(LLMClient):

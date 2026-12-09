@@ -1,0 +1,21 @@
+# Environments & secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies & virtual environments
+.venv/
+node_modules/
+
+# Build & test artifacts
+.next/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage/
+test-results/
+uploads/
+*.db
+tsconfig.tsbuildinfo

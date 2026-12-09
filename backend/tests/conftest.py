@@ -28,7 +28,10 @@ def _is_postgres_reachable(database_url: str) -> bool:
 def _prepare_test_database_url() -> str:
     """Use TEST_DATABASE_URL / reachable Postgres DATABASE_URL, else in-memory SQLite."""
     os.environ.setdefault("ENVIRONMENT", "test")
-    os.environ.setdefault("EMBEDDING_PROVIDER", "fake")
+    os.environ["EMBEDDING_PROVIDER"] = "fake"
+    os.environ["LLM_PROVIDER"] = "mock"
+    os.environ["STORAGE_BACKEND"] = "local"
+    os.environ["USDA_API_KEY"] = ""
 
     explicit_url = os.getenv("TEST_DATABASE_URL") or os.getenv("DATABASE_URL")
     if explicit_url:
