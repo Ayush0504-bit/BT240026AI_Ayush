@@ -1,0 +1,1 @@
+"""FitCoach MCP server package."""
